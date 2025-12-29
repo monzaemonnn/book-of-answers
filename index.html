@@ -1,19 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>The Book of Answers</title>
-    <meta name="description" content="Seek guidance from The Book of Answers. Think of a question, then receive your answer.">
-    
+    <meta name="description"
+        content="Seek guidance from The Book of Answers. Think of a question, then receive your answer.">
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-    
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap"
+        rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
+    <!-- Ambient dust particles -->
+    <div id="particles" class="particles"></div>
+
+    <!-- Paper texture overlay -->
+    <div class="paper-texture"></div>
+
     <div class="container">
         <!-- Initial State: The Book -->
         <div id="book-cover" class="book-state active">
@@ -23,10 +34,19 @@
                     <div class="corner corner-tr"></div>
                     <div class="corner corner-bl"></div>
                     <div class="corner corner-br"></div>
-                    
+
+                    <!-- Gilded inner frame -->
+                    <div class="gilded-frame"></div>
+
                     <div class="content">
                         <h1 class="title">THE BOOK<br>OF ANSWERS</h1>
-                        <p class="instruction">Think of your question<br>then touch to receive your answer</p>
+                        <p class="instruction">Think of your question<br><span class="hold-text">hold to receive your
+                                answer</span></p>
+
+                        <!-- Hold progress indicator -->
+                        <div class="hold-progress">
+                            <div class="hold-progress-bar"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -40,12 +60,15 @@
                     <div class="corner corner-tr"></div>
                     <div class="corner corner-bl"></div>
                     <div class="corner corner-br"></div>
-                    
+
+                    <!-- Gilded inner frame -->
+                    <div class="gilded-frame"></div>
+
                     <div class="content answer-content">
                         <p id="answer-cn" class="answer-text answer-cn"></p>
                         <p id="answer-en" class="answer-text answer-en"></p>
                     </div>
-                    
+
                     <p class="ask-again">touch to ask again</p>
                 </div>
             </div>
@@ -55,4 +78,5 @@
     <script src="answers.js"></script>
     <script src="script.js"></script>
 </body>
+
 </html>

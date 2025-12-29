@@ -1,24 +1,43 @@
 /* ========================================
    THE BOOK OF ANSWERS
-   Quiet Luxury Aesthetic
+   Enhanced Quiet Luxury Aesthetic
    ======================================== */
 
 :root {
-    /* Color Palette - Warm, Paper-like */
+    /* Color Palette - Time-of-day aware */
     --bg-cream: #F5F0E8;
     --bg-warm: #FAF7F2;
+    --bg-night: #F0EBE1;
     --text-black: #1A1A1A;
     --text-gray: #4A4A4A;
     --text-light: #8A8A8A;
     --border-color: #2A2A2A;
     --border-light: #C0B8A8;
-    
+    --gold-accent: #B8A070;
+    --gold-highlight: #D4C4A0;
+
+    /* Dynamic colors (set by JS for time-of-day) */
+    --dynamic-bg: var(--bg-cream);
+    --dynamic-warm: var(--bg-warm);
+    --vignette-opacity: 0.15;
+
     /* Typography */
     --font-serif: 'Cormorant Garamond', 'Georgia', serif;
-    
+
     /* Spacing */
     --page-padding: 3rem;
     --border-inset: 2rem;
+
+    /* Animation timing */
+    --transition-slow: 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-medium: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Night mode adjustments */
+body.night-mode {
+    --dynamic-bg: #EDE8DC;
+    --dynamic-warm: #F5F0E6;
+    --vignette-opacity: 0.25;
 }
 
 * {
@@ -27,14 +46,16 @@
     box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
     height: 100%;
     width: 100%;
+    overflow: hidden;
 }
 
 body {
     font-family: var(--font-serif);
-    background-color: var(--bg-cream);
+    background-color: var(--dynamic-bg);
     color: var(--text-black);
     display: flex;
     align-items: center;
@@ -44,6 +65,71 @@ body {
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
+    transition: background-color 1s ease;
+}
+
+/* ========================================
+   Paper Texture Overlay
+   ======================================== */
+
+.paper-texture {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* Sepia vignette effect */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(180, 160, 130, var(--vignette-opacity)) 100%);
+}
+
+/* ========================================
+   Floating Dust Particles
+   ======================================== */
+
+.particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 998;
+    overflow: hidden;
+}
+
+.particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: rgba(180, 160, 130, 0.4);
+    border-radius: 50%;
+    animation: float-particle linear infinite;
+}
+
+@keyframes float-particle {
+    0% {
+        transform: translateY(100vh) translateX(0) rotate(0deg);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    90% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(-10vh) translateX(50px) rotate(360deg);
+        opacity: 0;
+    }
 }
 
 /* ========================================
@@ -56,6 +142,7 @@ body {
     max-width: 600px;
     max-height: 900px;
     position: relative;
+    z-index: 10;
 }
 
 .book-state {
@@ -63,7 +150,7 @@ body {
     inset: 0;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.6s ease, visibility 0.6s ease;
+    transition: opacity var(--transition-slow), visibility var(--transition-slow);
 }
 
 .book-state.active {
@@ -74,11 +161,19 @@ body {
 .page {
     width: 100%;
     height: 100%;
-    background-color: var(--bg-warm);
+    background-color: var(--dynamic-warm);
     padding: var(--page-padding);
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.08),
+        0 10px 30px rgba(0, 0, 0, 0.05);
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+/* Parallax shadow effect on mouse move */
+.page.parallax-active {
+    transform: perspective(1000px) rotateX(var(--rotateX, 0deg)) rotateY(var(--rotateY, 0deg));
 }
 
 /* ========================================
@@ -105,11 +200,22 @@ body {
     pointer-events: none;
 }
 
+/* Gilded inner frame with gradient */
+.gilded-frame {
+    position: absolute;
+    inset: 12px;
+    border: 1px solid transparent;
+    background: linear-gradient(var(--dynamic-warm), var(--dynamic-warm)) padding-box,
+        linear-gradient(135deg, var(--gold-accent), var(--gold-highlight), var(--gold-accent)) border-box;
+    pointer-events: none;
+    opacity: 0.6;
+}
+
 /* Corner Decorations */
 .corner {
     position: absolute;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
 }
 
 .corner::before,
@@ -119,22 +225,31 @@ body {
     background-color: var(--border-color);
 }
 
+/* Diamond accent in center of corner */
+.corner .diamond {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: var(--gold-accent);
+    transform: rotate(45deg);
+}
+
 .corner-tl {
     top: -1px;
     left: -1px;
 }
 
 .corner-tl::before {
-    top: 12px;
+    top: 14px;
     left: 0;
     width: 1px;
-    height: 16px;
+    height: 18px;
 }
 
 .corner-tl::after {
     top: 0;
-    left: 12px;
-    width: 16px;
+    left: 14px;
+    width: 18px;
     height: 1px;
 }
 
@@ -144,16 +259,16 @@ body {
 }
 
 .corner-tr::before {
-    top: 12px;
+    top: 14px;
     right: 0;
     width: 1px;
-    height: 16px;
+    height: 18px;
 }
 
 .corner-tr::after {
     top: 0;
-    right: 12px;
-    width: 16px;
+    right: 14px;
+    width: 18px;
     height: 1px;
 }
 
@@ -163,16 +278,16 @@ body {
 }
 
 .corner-bl::before {
-    bottom: 12px;
+    bottom: 14px;
     left: 0;
     width: 1px;
-    height: 16px;
+    height: 18px;
 }
 
 .corner-bl::after {
     bottom: 0;
-    left: 12px;
-    width: 16px;
+    left: 14px;
+    width: 18px;
     height: 1px;
 }
 
@@ -182,22 +297,17 @@ body {
 }
 
 .corner-br::before {
-    bottom: 12px;
+    bottom: 14px;
     right: 0;
     width: 1px;
-    height: 16px;
+    height: 18px;
 }
 
 .corner-br::after {
     bottom: 0;
-    right: 12px;
-    width: 16px;
+    right: 14px;
+    width: 18px;
     height: 1px;
-}
-
-/* Diamond accent in corners */
-.corner::after {
-    /* We'll add a small diamond shape */
 }
 
 /* ========================================
@@ -227,6 +337,42 @@ body {
     line-height: 1.8;
 }
 
+.hold-text {
+    display: inline-block;
+    transition: color 0.3s ease;
+}
+
+/* Hold progress indicator */
+.hold-progress {
+    width: 60px;
+    height: 2px;
+    background: var(--border-light);
+    margin: 2rem auto 0;
+    border-radius: 1px;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.hold-progress.visible {
+    opacity: 1;
+}
+
+.hold-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: var(--gold-accent);
+    transition: width 0.05s linear;
+}
+
+body.holding .hold-progress {
+    opacity: 1;
+}
+
+body.holding .hold-text {
+    color: var(--gold-accent);
+}
+
 /* ========================================
    Answer Display
    ======================================== */
@@ -247,21 +393,44 @@ body {
     text-align: center;
     max-width: 80%;
     opacity: 0;
-    transform: translateY(10px);
-    animation: fadeInUp 0.8s ease forwards;
+}
+
+.answer-text.typewriter {
+    opacity: 1;
 }
 
 .answer-cn {
     font-weight: 300;
     color: var(--text-gray);
     font-size: clamp(1rem, 3.5vw, 1.3rem);
-    animation-delay: 0.2s;
 }
 
 .answer-en {
     font-weight: 400;
     text-transform: uppercase;
-    animation-delay: 0.4s;
+}
+
+/* Typewriter cursor */
+.answer-text .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: var(--gold-accent);
+    margin-left: 2px;
+    animation: blink 0.8s step-end infinite;
+}
+
+@keyframes blink {
+
+    0%,
+    50% {
+        opacity: 1;
+    }
+
+    51%,
+    100% {
+        opacity: 0;
+    }
 }
 
 .ask-again {
@@ -273,7 +442,7 @@ body {
     color: var(--text-light);
     letter-spacing: 0.1em;
     opacity: 0;
-    animation: fadeIn 0.6s ease 1s forwards;
+    animation: fadeIn var(--transition-slow) ease 1.5s forwards;
 }
 
 /* ========================================
@@ -285,6 +454,7 @@ body {
         opacity: 0;
         transform: translateY(10px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -295,6 +465,7 @@ body {
     from {
         opacity: 0;
     }
+
     to {
         opacity: 1;
     }
@@ -309,19 +480,23 @@ body {
         --page-padding: 1.5rem;
         --border-inset: 1rem;
     }
-    
+
     .title {
         letter-spacing: 0.2em;
     }
-    
+
     .answer-text {
         max-width: 90%;
+    }
+
+    .gilded-frame {
+        inset: 8px;
     }
 }
 
 @media (min-width: 768px) {
     .container {
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.1);
     }
 }
 
@@ -333,14 +508,27 @@ body {
     body:hover {
         cursor: pointer;
     }
-    
+
     .instruction,
     .ask-again {
         transition: color 0.3s ease;
     }
-    
+
     body:hover .instruction,
     body:hover .ask-again {
         color: var(--text-black);
+    }
+}
+
+/* ========================================
+   Print styles (hide decorations)
+   ======================================== */
+
+@media print {
+
+    .particles,
+    .paper-texture,
+    body::before {
+        display: none;
     }
 }
